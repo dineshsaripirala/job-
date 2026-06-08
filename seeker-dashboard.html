@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Seeker Dashboard — HireSphere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+<link href="styles.css" rel="stylesheet">
+</head>
+<body data-page="seeker-dash">
+<!-- Immediate auth guard — runs before any rendering -->
+<script>
+(function(){var u=null;try{u=JSON.parse(localStorage.getItem('hs_user')||'null');}catch{}if(!u){window.location.replace('signin.html');}else if(u.role!=='seeker'){window.location.replace('employer-dashboard.html');}})();
+</script>
+<div id="loader"><div class="spin"></div></div>
+<div id="toast"></div>
+
+<!-- Side overlay for mobile -->
+<div class="side-overlay" id="sideOverlay" onclick="closeSide()"></div>
+
+<div class="dash">
+ <!-- ===== SIDEBAR ===== -->
+ <aside class="side" id="dashSide">
+  <div class="mb-4 px-1">
+   <a class="brand" href="index.html" style="font-size:1.15rem"><span class="brand-mark" style="width:32px;height:32px;font-size:1rem"><i class="bi bi-briefcase-fill"></i></span>Hire<span class="grad">Sphere</span></a>
+  </div>
+  <div class="d-flex align-items-center gap-2 mb-4 px-1">
+   <div class="user-av"><i class="bi bi-person-circle" style="font-size:2rem;color:var(--blue)"></i></div>
+   <div style="min-width:0">
+    <div class="fw-bold text-truncate" id="sideUserName" style="font-size:.9rem">Loading…</div>
+    <div class="small muted">Job Seeker</div>
+   </div>
+  </div>
+  <nav class="flex-grow-1">
+   <a href="index.html" style="color:var(--muted)"><i class="bi bi-house"></i> Back to Home</a>
+   <a href="javascript:void(0)" class="active" data-panel="overview" onclick="showPanel('overview')"><i class="bi bi-grid"></i> Overview</a>
+   <a href="javascript:void(0)" data-panel="profile" onclick="showPanel('profile')"><i class="bi bi-person"></i> Complete Profile</a>
+   <a href="javascript:void(0)" data-panel="find-jobs" onclick="showPanel('find-jobs')"><i class="bi bi-search"></i> Find Jobs</a>
+   <a href="javascript:void(0)" data-panel="saved-jobs" onclick="showPanel('saved-jobs')"><i class="bi bi-bookmark"></i> Saved Jobs <span class="ms-auto badge-mini" id="sSavedBadge" style="display:none">0</span></a>
+   <a href="javascript:void(0)" data-panel="applied" onclick="showPanel('applied')"><i class="bi bi-send"></i> Applied Jobs</a>
+   <a href="javascript:void(0)" data-panel="notifications" onclick="showPanel('notifications')"><i class="bi bi-bell"></i> Notifications <span class="ms-auto badge-mini" style="background:#e53e3e">3</span></a>
+   <a href="javascript:void(0)" data-panel="resume" onclick="showPanel('resume')"><i class="bi bi-file-earmark-person"></i> Resume Builder</a>
+  </nav>
+  <div style="padding-top:20px;border-top:1px solid var(--line)">
+   <button class="btn btn-ghost w-100 d-flex align-items-center gap-2 justify-content-center" onclick="logout()">
+    <i class="bi bi-box-arrow-right"></i> Sign Out
+   </button>
+  </div>
+ </aside>
+
+ <!-- ===== MAIN CONTENT ===== -->
+ <div class="dash-main">
+  <!-- Mobile header -->
+  <div class="dash-mob-header d-lg-none">
+   <button class="dash-mob-toggle" onclick="openSide()" aria-label="Open menu"><i class="bi bi-list"></i></button>
+   <a class="brand" href="index.html" style="font-size:1.1rem"><span class="brand-mark" style="width:30px;height:30px;font-size:.9rem"><i class="bi bi-briefcase-fill"></i></span>Hire<span class="grad">Sphere</span></a>
+   <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme"><i class="bi bi-moon-stars" id="themeIcon"></i></button>
+  </div>
+
+  <!-- ====== OVERVIEW PANEL ====== -->
+  <div class="dpanel active" id="panel-overview">
+   <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+     <span class="eyebrow">My Dashboard</span>
+     <h2 class="fw-bold mt-1 mb-0">Welcome back, <span id="overviewName">Alex</span>!</h2>
+    </div>
+    <div class="d-none d-lg-flex align-items-center gap-2">
+     <a class="btn btn-ghost btn-sm" href="index.html"><i class="bi bi-house me-1"></i>Back to Home</a>
+     <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme"><i class="bi bi-moon-stars" id="themeIcon2"></i></button>
+    </div>
+   </div>
+   <!-- KPIs -->
+   <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+     <div class="kpi"><div class="kpi-ico" style="background:var(--blue-soft)"><i class="bi bi-bookmark-fill" style="color:var(--blue)"></i></div><div class="fw-bold fs-4 mb-0" id="sKpiSaved">0</div><div class="small muted">Saved Jobs</div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+     <div class="kpi"><div class="kpi-ico" style="background:#EBF8FF"><i class="bi bi-send-fill" style="color:#3182CE"></i></div><div class="fw-bold fs-4 mb-0">3</div><div class="small muted">Applications</div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+     <div class="kpi"><div class="kpi-ico" style="background:#F0FFF4"><i class="bi bi-eye-fill" style="color:#38A169"></i></div><div class="fw-bold fs-4 mb-0">24</div><div class="small muted">Profile Views</div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+     <div class="kpi"><div class="kpi-ico" style="background:#FFF8E1"><i class="bi bi-calendar-check-fill" style="color:#D97706"></i></div><div class="fw-bold fs-4 mb-0">1</div><div class="small muted">Interviews</div></div>
+    </div>
+   </div>
+   <!-- Profile completion -->
+   <div class="chart-card mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+     <h6 class="fw-bold mb-0">Profile Completion</h6>
+     <span class="small fw-bold" style="color:var(--blue)">60%</span>
+    </div>
+    <div class="prog mb-3"><div class="prog-bar" style="width:60%"></div></div>
+    <p class="small muted mb-3">Complete your profile to get 3× more recruiter views.</p>
+    <div class="row g-2">
+     <div class="col-auto"><span class="tag" style="background:#F0FFF4;color:#38A169;border-color:#C6F6D5"><i class="bi bi-check-circle-fill me-1"></i>Basic Info</span></div>
+     <div class="col-auto"><span class="tag" style="background:#F0FFF4;color:#38A169;border-color:#C6F6D5"><i class="bi bi-check-circle-fill me-1"></i>Email Verified</span></div>
+     <div class="col-auto"><span class="tag" style="color:var(--muted)"><i class="bi bi-circle me-1"></i>Resume Upload</span></div>
+     <div class="col-auto"><span class="tag" style="color:var(--muted)"><i class="bi bi-circle me-1"></i>Work Experience</span></div>
+     <div class="col-auto"><span class="tag" style="color:var(--muted)"><i class="bi bi-circle me-1"></i>Skills</span></div>
+    </div>
+   </div>
+   <!-- Quick actions -->
+   <div class="row g-3 mb-4">
+    <div class="col-12"><h6 class="fw-bold mb-3">Quick Actions</h6></div>
+    <div class="col-6 col-md-3">
+     <div class="kpi text-center card-hover" style="cursor:pointer" onclick="showPanel('find-jobs')">
+      <i class="bi bi-search fs-3 mb-2" style="color:var(--blue)"></i>
+      <div class="small fw-semibold">Find Jobs</div>
+     </div>
+    </div>
+    <div class="col-6 col-md-3">
+     <div class="kpi text-center card-hover" style="cursor:pointer" onclick="showPanel('resume')">
+      <i class="bi bi-file-earmark-person fs-3 mb-2" style="color:#D97706"></i>
+      <div class="small fw-semibold">Build Resume</div>
+     </div>
+    </div>
+    <div class="col-6 col-md-3">
+     <div class="kpi text-center card-hover" style="cursor:pointer" onclick="showPanel('saved-jobs')">
+      <i class="bi bi-bookmark fs-3 mb-2" style="color:#38A169"></i>
+      <div class="small fw-semibold">Saved Jobs</div>
+     </div>
+    </div>
+    <div class="col-6 col-md-3">
+     <div class="kpi text-center card-hover" style="cursor:pointer" onclick="showPanel('profile')">
+      <i class="bi bi-person-gear fs-3 mb-2" style="color:#7C3AED"></i>
+      <div class="small fw-semibold">Edit Profile</div>
+     </div>
+    </div>
+   </div>
+   <!-- Recent activity -->
+   <div class="chart-card">
+    <h6 class="fw-bold mb-3">Recent Activity</h6>
+    <div class="act-item"><div class="act-ico" style="background:var(--blue-soft)"><i class="bi bi-send" style="color:var(--blue)"></i></div><div><div class="small fw-semibold">Applied to <strong>Senior Frontend Engineer</strong> at TechNova</div><div class="x-small muted">2 days ago</div></div></div>
+    <div class="act-item"><div class="act-ico" style="background:#F0FFF4"><i class="bi bi-bookmark" style="color:#38A169"></i></div><div><div class="small fw-semibold">Saved <strong>ML Engineer</strong> at NeuralWorks</div><div class="x-small muted">3 days ago</div></div></div>
+    <div class="act-item"><div class="act-ico" style="background:#FFF8E1"><i class="bi bi-eye" style="color:#D97706"></i></div><div><div class="small fw-semibold">Your profile was viewed by <strong>CloudScale</strong></div><div class="x-small muted">5 days ago</div></div></div>
+    <div class="act-item" style="border:none;padding-bottom:0"><div class="act-ico" style="background:#F9F0FF"><i class="bi bi-calendar-check" style="color:#7C3AED"></i></div><div><div class="small fw-semibold">Interview scheduled with <strong>FinCorp</strong></div><div class="x-small muted">1 week ago</div></div></div>
+   </div>
+  </div>
+
+  <!-- ====== COMPLETE PROFILE PANEL ====== -->
+  <div class="dpanel" id="panel-profile">
+   <h2 class="fw-bold mb-1">Complete Profile</h2>
+   <p class="muted mb-4">A complete profile gets 3× more views from recruiters.</p>
+   <div class="row g-4">
+    <div class="col-lg-4">
+     <div class="chart-card text-center p-4">
+      <div id="photoPreview" style="width:80px;height:80px;border-radius:50%;background:var(--blue-soft);display:grid;place-items:center;margin:0 auto 12px;font-size:2.2rem;color:var(--blue);overflow:hidden;position:relative">
+       <i class="bi bi-person-circle" id="photoIcon"></i>
+       <img id="photoImg" src="" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;display:none;border-radius:50%">
+      </div>
+      <h6 class="fw-bold mb-1" id="profileNameDisplay">Alex Johnson</h6>
+      <div class="small muted mb-3">Job Seeker</div>
+      <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)">
+      <button class="btn btn-outline-primary btn-sm w-100" onclick="go404()"><i class="bi bi-camera me-1"></i>Upload Photo</button>
+      <hr style="border-color:var(--line);margin:16px 0">
+      <div class="small muted mb-2">Profile strength</div>
+      <div class="prog mb-1"><div class="prog-bar" style="width:60%"></div></div>
+      <div class="small fw-bold" style="color:var(--blue)">60% — Good</div>
+     </div>
+    </div>
+    <div class="col-lg-8">
+     <div class="chart-card p-4">
+      <h6 class="fw-bold mb-3">Personal Information</h6>
+      <div class="row g-3">
+       <div class="col-md-6"><label class="form-label">Full Name</label><input class="form-control" id="pfName" placeholder="Alex Johnson" value="Alex Johnson"></div>
+       <div class="col-md-6"><label class="form-label">Job Title / Role</label><input class="form-control" id="pfTitle" placeholder="e.g. Frontend Developer"></div>
+       <div class="col-md-6"><label class="form-label">Email Address</label><input class="form-control" id="pfEmail" type="email" placeholder="you@example.com" value="jobseeker@demo.com" readonly style="opacity:.7"></div>
+       <div class="col-md-6"><label class="form-label">Phone Number</label><input class="form-control" id="pfPhone" placeholder="+91 98765 43210"></div>
+       <div class="col-md-6"><label class="form-label">Location</label><input class="form-control" id="pfLoc" placeholder="Bengaluru, India"></div>
+       <div class="col-md-6"><label class="form-label">Experience Level</label><select class="form-select" id="pfExp"><option value="">Select level</option><option>Entry (0–2 years)</option><option>Mid (3–5 years)</option><option selected>Senior (6–10 years)</option><option>Lead / Principal (10+)</option></select></div>
+       <div class="col-12"><label class="form-label">About Me</label><textarea class="form-control" id="pfAbout" rows="3" placeholder="A brief summary of your background and career goals…"></textarea></div>
+      </div>
+      <h6 class="fw-bold mb-3 mt-4">Skills</h6>
+      <div class="row g-3">
+       <div class="col-12"><input class="form-control" id="pfSkills" placeholder="e.g. React, TypeScript, Node.js, Python (comma-separated)"></div>
+      </div>
+      <h6 class="fw-bold mb-3 mt-4">Online Presence</h6>
+      <div class="row g-3">
+       <div class="col-md-4"><label class="form-label"><i class="bi bi-linkedin me-1"></i>LinkedIn</label><input class="form-control" placeholder="linkedin.com/in/…"></div>
+       <div class="col-md-4"><label class="form-label"><i class="bi bi-github me-1"></i>GitHub</label><input class="form-control" placeholder="github.com/…"></div>
+       <div class="col-md-4"><label class="form-label"><i class="bi bi-globe me-1"></i>Portfolio</label><input class="form-control" placeholder="yoursite.com"></div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+       <button class="btn btn-primary px-4" onclick="go404()"><i class="bi bi-check2 me-1"></i>Save Profile</button>
+       <button class="btn btn-ghost" onclick="go404()">Discard Changes</button>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- ====== FIND JOBS PANEL ====== -->
+  <div class="dpanel" id="panel-find-jobs">
+   <h2 class="fw-bold mb-1">Find Jobs</h2>
+   <p class="muted mb-4">Browse 50,000+ live roles matched to your profile.</p>
+   <div class="chart-card p-4 mb-4">
+    <div class="row g-2 align-items-end">
+     <div class="col-md-5"><label class="form-label">Keyword</label><input class="form-control" id="fjKey" placeholder="Job title, skill, or company"></div>
+     <div class="col-md-3"><label class="form-label">Location</label><input class="form-control" id="fjLoc" placeholder="City or Remote"></div>
+     <div class="col-md-2"><label class="form-label">Category</label><select class="form-select" id="fjCat"><option value="">All</option><option>Software Development</option><option>Data Science</option><option>Digital Marketing</option><option>Finance</option><option>Healthcare</option><option>HR</option><option>Sales</option><option>Customer Support</option></select></div>
+     <div class="col-md-2"><button class="btn btn-primary w-100" onclick="go404()"><i class="bi bi-search me-1"></i>Search Jobs</button></div>
+    </div>
+   </div>
+   <div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="fw-bold mb-0">Featured Opportunities</h6>
+    <a href="404.html" class="btn btn-outline-primary btn-sm">View All Jobs <i class="bi bi-arrow-right ms-1"></i></a>
+   </div>
+   <div class="row g-3" id="findJobsGrid"></div>
+  </div>
+
+  <!-- ====== SAVED JOBS PANEL ====== -->
+  <div class="dpanel" id="panel-saved-jobs">
+   <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div><h2 class="fw-bold mb-0">Saved Jobs</h2><p class="muted mb-0">Jobs you've bookmarked for later.</p></div>
+    <a href="jobs.html" class="btn btn-outline-primary btn-sm"><i class="bi bi-briefcase me-1"></i>Browse More</a>
+   </div>
+   <div id="savedJobsList"></div>
+  </div>
+
+  <!-- ====== APPLIED JOBS PANEL ====== -->
+  <div class="dpanel" id="panel-applied">
+   <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div><h2 class="fw-bold mb-0">Applied Jobs</h2><p class="muted mb-0">Track the status of your applications.</p></div>
+    <a href="javascript:void(0)" class="btn btn-outline-primary btn-sm" onclick="showPanel('find-jobs')"><i class="bi bi-search me-1"></i>Find More Jobs</a>
+   </div>
+   <div id="appliedJobsList"></div>
+  </div>
+
+  <!-- ====== NOTIFICATIONS PANEL ====== -->
+  <div class="dpanel" id="panel-notifications">
+   <h2 class="fw-bold mb-1">Notifications</h2>
+   <p class="muted mb-4">Stay updated on your applications and job matches.</p>
+   <div class="chart-card">
+    <div class="notif-item unread"><div class="notif-ico" style="background:#EBF8FF"><i class="bi bi-calendar-check" style="color:#3182CE"></i></div><div class="flex-grow-1"><div class="small fw-bold">Interview Scheduled — FinCorp</div><div class="x-small muted">Your interview for Data Scientist is confirmed for June 15, 2026 at 10:00 AM IST.</div><div class="x-small muted mt-1">2 hours ago</div><div class="d-flex gap-2 mt-2"><button class="btn btn-outline-primary btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-eye me-1"></i>View</button><button class="btn btn-ghost btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-check2 me-1"></i>Mark as Read</button></div></div><span class="notif-dot"></span></div>
+    <div class="notif-item unread"><div class="notif-ico" style="background:#F0FFF4"><i class="bi bi-eye" style="color:#38A169"></i></div><div class="flex-grow-1"><div class="small fw-bold">Profile Viewed</div><div class="x-small muted">CloudScale viewed your profile. You may receive an invitation soon.</div><div class="x-small muted mt-1">1 day ago</div><div class="d-flex gap-2 mt-2"><button class="btn btn-outline-primary btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-eye me-1"></i>View</button><button class="btn btn-ghost btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-check2 me-1"></i>Mark as Read</button></div></div><span class="notif-dot"></span></div>
+    <div class="notif-item unread"><div class="notif-ico" style="background:#FFF8E1"><i class="bi bi-stars" style="color:#D97706"></i></div><div class="flex-grow-1"><div class="small fw-bold">New Job Matches</div><div class="x-small muted">5 new jobs match your profile: ML Engineer, Backend Engineer, and more.</div><div class="x-small muted mt-1">2 days ago</div><div class="d-flex gap-2 mt-2"><button class="btn btn-outline-primary btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-eye me-1"></i>View</button><button class="btn btn-ghost btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-check2 me-1"></i>Mark as Read</button></div></div><span class="notif-dot"></span></div>
+    <div class="notif-item"><div class="notif-ico" style="background:var(--bg-alt)"><i class="bi bi-send" style="color:var(--muted)"></i></div><div class="flex-grow-1"><div class="small fw-bold">Application Received — TechNova</div><div class="x-small muted">Your application for Senior Frontend Engineer has been received.</div><div class="x-small muted mt-1">3 days ago</div><div class="d-flex gap-2 mt-2"><button class="btn btn-outline-primary btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-eye me-1"></i>View</button><button class="btn btn-ghost btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-check2 me-1"></i>Mark as Read</button></div></div></div>
+    <div class="notif-item" style="border:none"><div class="notif-ico" style="background:var(--bg-alt)"><i class="bi bi-check-circle" style="color:var(--muted)"></i></div><div class="flex-grow-1"><div class="small fw-bold">Profile Completion Reminder</div><div class="x-small muted">Add your work experience to boost your profile strength to 80%.</div><div class="x-small muted mt-1">1 week ago</div><div class="d-flex gap-2 mt-2"><button class="btn btn-outline-primary btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-eye me-1"></i>View</button><button class="btn btn-ghost btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-check2 me-1"></i>Mark as Read</button></div></div></div>
+   </div>
+  </div>
+
+  <!-- ====== RESUME BUILDER PANEL ====== -->
+  <div class="dpanel" id="panel-resume">
+   <h2 class="fw-bold mb-1">Resume Builder</h2>
+   <p class="muted mb-4">Build an ATS-friendly resume in minutes. Download as PDF when ready.</p>
+   <div class="row g-4">
+    <div class="col-lg-7">
+     <div class="chart-card p-4 mb-4">
+      <h6 class="fw-bold mb-3"><i class="bi bi-person me-2" style="color:var(--blue)"></i>Personal Information</h6>
+      <div class="row g-3">
+       <div class="col-md-6"><label class="form-label">Full Name</label><input class="form-control" id="rvName" placeholder="Alex Johnson" value="Alex Johnson"></div>
+       <div class="col-md-6"><label class="form-label">Job Title</label><input class="form-control" id="rvTitle" placeholder="e.g. Frontend Developer"></div>
+       <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" id="rvEmail" value="jobseeker@demo.com"></div>
+       <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" id="rvPhone" placeholder="+91 98765 43210"></div>
+       <div class="col-md-6"><label class="form-label">Location</label><input class="form-control" id="rvLoc" placeholder="Bengaluru, India"></div>
+       <div class="col-md-6"><label class="form-label">LinkedIn URL</label><input class="form-control" id="rvLinkedin" placeholder="linkedin.com/in/…"></div>
+      </div>
+     </div>
+     <div class="chart-card p-4 mb-4">
+      <h6 class="fw-bold mb-3"><i class="bi bi-briefcase me-2" style="color:var(--blue)"></i>Work Experience</h6>
+      <div class="row g-3">
+       <div class="col-md-6"><label class="form-label">Job Title</label><input class="form-control" placeholder="e.g. Frontend Developer"></div>
+       <div class="col-md-6"><label class="form-label">Company</label><input class="form-control" placeholder="e.g. TechNova"></div>
+       <div class="col-md-6"><label class="form-label">Start Date</label><input class="form-control" type="month"></div>
+       <div class="col-md-6"><label class="form-label">End Date</label><input class="form-control" type="month" placeholder="Present"></div>
+       <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" rows="3" placeholder="• Led development of… &#10;• Reduced load time by…"></textarea></div>
+      </div>
+      <button class="btn btn-outline-primary btn-sm mt-3" onclick="go404()"><i class="bi bi-plus me-1"></i>Add Another</button>
+     </div>
+     <div class="chart-card p-4 mb-4">
+      <h6 class="fw-bold mb-3"><i class="bi bi-mortarboard me-2" style="color:var(--blue)"></i>Education</h6>
+      <div class="row g-3">
+       <div class="col-md-6"><label class="form-label">Degree / Certificate</label><input class="form-control" placeholder="e.g. B.Tech Computer Science"></div>
+       <div class="col-md-6"><label class="form-label">Institution</label><input class="form-control" placeholder="e.g. IIT Bombay"></div>
+       <div class="col-md-6"><label class="form-label">Graduation Year</label><input class="form-control" type="number" placeholder="2022"></div>
+       <div class="col-md-6"><label class="form-label">GPA / Grade</label><input class="form-control" placeholder="e.g. 8.5/10"></div>
+      </div>
+     </div>
+     <div class="chart-card p-4 mb-4">
+      <h6 class="fw-bold mb-3"><i class="bi bi-tools me-2" style="color:var(--blue)"></i>Skills</h6>
+      <textarea class="form-control" rows="2" placeholder="React, TypeScript, Node.js, Python, SQL, Docker (comma-separated)"></textarea>
+     </div>
+     <div class="d-flex gap-2">
+      <button class="btn btn-primary px-4" onclick="go404()"><i class="bi bi-download me-1"></i>Download Resume</button>
+      <button class="btn btn-outline-primary px-4" onclick="go404()"><i class="bi bi-floppy me-1"></i>Save Resume</button>
+      <button class="btn btn-ghost" onclick="go404()"><i class="bi bi-eye me-1"></i>Preview</button>
+     </div>
+    </div>
+    <div class="col-lg-5 d-none d-lg-block">
+     <div class="chart-card p-4 sticky-lg-top" style="top:16px">
+      <h6 class="fw-bold mb-3">Resume Tips</h6>
+      <div class="d-flex gap-2 mb-3"><span class="badge-mini" style="min-width:22px;min-height:22px;background:var(--blue);border-radius:50%;display:grid;place-items:center;font-size:.75rem;color:#fff">1</span><span class="small muted">Use action verbs: Led, Built, Improved, Delivered.</span></div>
+      <div class="d-flex gap-2 mb-3"><span class="badge-mini" style="min-width:22px;min-height:22px;background:var(--blue);border-radius:50%;display:grid;place-items:center;font-size:.75rem;color:#fff">2</span><span class="small muted">Quantify impact: "reduced load time by 40%" beats "improved performance".</span></div>
+      <div class="d-flex gap-2 mb-3"><span class="badge-mini" style="min-width:22px;min-height:22px;background:var(--blue);border-radius:50%;display:grid;place-items:center;font-size:.75rem;color:#fff">3</span><span class="small muted">Match keywords from the job description for ATS pass-through.</span></div>
+      <div class="d-flex gap-2 mb-3"><span class="badge-mini" style="min-width:22px;min-height:22px;background:var(--blue);border-radius:50%;display:grid;place-items:center;font-size:.75rem;color:#fff">4</span><span class="small muted">Keep it to 1 page for under 5 years experience; 2 pages max for senior roles.</span></div>
+      <div class="d-flex gap-2"><span class="badge-mini" style="min-width:22px;min-height:22px;background:var(--blue);border-radius:50%;display:grid;place-items:center;font-size:.75rem;color:#fff">5</span><span class="small muted">Tailor for every role — a generic resume rarely passes ATS screening.</span></div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+ </div><!-- end dash-main -->
+</div><!-- end dash -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script src="scripts.js"></script>
+<script>
+/* ====== DASHBOARD INIT ====== */
+(function(){
+  var user=getUser();
+  if(!user)return;
+  var n=user.name||'User';
+  var first=n.split(' ')[0];
+  document.getElementById('sideUserName').textContent=n;
+  document.getElementById('overviewName').textContent=first;
+
+  // Load saved profile data into form fields
+  loadProfile();
+  var pfEmail=document.getElementById('pfEmail');if(pfEmail)pfEmail.value=user.email||'';
+  var rvEmail=document.getElementById('rvEmail');if(rvEmail)rvEmail.value=user.email||'';
+
+  // Restore uploaded profile photo
+  try{
+    var ph=localStorage.getItem('hs_profile_photo');
+    if(ph){var img=document.getElementById('photoImg');var ico=document.getElementById('photoIcon');if(img&&ico){img.src=ph;img.style.display='block';ico.style.display='none';}}
+  }catch{}
+
+  // Init theme icons
+  initTheme();
+  var isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  var ti=document.getElementById('themeIcon');var ti2=document.getElementById('themeIcon2');
+  if(ti)ti.className=isDark?'bi bi-sun':'bi bi-moon-stars';
+  if(ti2)ti2.className=isDark?'bi bi-sun':'bi bi-moon-stars';
+
+  // Saved count (updateSavedCount handles both #sKpiSaved and #sSavedBadge)
+  updateSavedCount();
+
+  // Render all panels
+  renderSavedPanel();
+  renderAppliedPanel();
+  buildFindJobs();
+
+  AOS.init({duration:680,once:true,offset:50});
+  setTimeout(function(){var l=document.getElementById('loader');if(l)l.classList.add('hide');},400);
+})();
+
+function toggleTheme(){
+  var html=document.documentElement;
+  var isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  try{localStorage.setItem('hs_theme',isDark?'light':'dark');}catch{}
+  var newDark=!isDark;
+  var cls=newDark?'bi bi-sun':'bi bi-moon-stars';
+  var ti=document.getElementById('themeIcon');
+  var ti2=document.getElementById('themeIcon2');
+  if(ti)ti.className=cls;
+  if(ti2)ti2.className=cls;
+}
+
+function showPanel(id){
+  document.querySelectorAll('.dpanel').forEach(function(p){p.classList.remove('active');});
+  var p=document.getElementById('panel-'+id);
+  if(p)p.classList.add('active');
+  document.querySelectorAll('.side nav a').forEach(function(a){
+    a.classList.toggle('active',a.dataset.panel===id);
+  });
+  closeSide();
+  if(id==='saved-jobs')renderSavedPanel();
+  if(id==='applied')renderAppliedPanel();
+}
+
+function openSide(){
+  document.getElementById('dashSide').classList.add('open');
+  document.getElementById('sideOverlay').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeSide(){
+  document.getElementById('dashSide').classList.remove('open');
+  document.getElementById('sideOverlay').classList.remove('show');
+  document.body.style.overflow='';
+}
+
+/* ====== PROFILE ====== */
+function loadProfile(){
+  try{
+    var data=JSON.parse(localStorage.getItem('hs_profile')||'{}');
+    var user=getUser();
+    var name=data.name||(user&&user.name)||'';
+    if(name){
+      var pfN=document.getElementById('pfName');if(pfN)pfN.value=name;
+      var rvN=document.getElementById('rvName');if(rvN)rvN.value=name;
+      var pd=document.getElementById('profileNameDisplay');if(pd)pd.textContent=name;
+    }
+    if(data.title){var el=document.getElementById('pfTitle');if(el)el.value=data.title;var re=document.getElementById('rvTitle');if(re)re.value=data.title;}
+    if(data.phone){var el=document.getElementById('pfPhone');if(el)el.value=data.phone;var re=document.getElementById('rvPhone');if(re)re.value=data.phone;}
+    if(data.loc){var el=document.getElementById('pfLoc');if(el)el.value=data.loc;var re=document.getElementById('rvLoc');if(re)re.value=data.loc;}
+    if(data.exp){var el=document.getElementById('pfExp');if(el)el.value=data.exp;}
+    if(data.about){var el=document.getElementById('pfAbout');if(el)el.value=data.about;}
+    if(data.skills){var el=document.getElementById('pfSkills');if(el)el.value=data.skills;}
+    if(data.linkedin){var el=document.getElementById('rvLinkedin');if(el)el.value=data.linkedin;}
+  }catch{}
+}
+
+function saveProfile(){
+  var data={
+    name:(document.getElementById('pfName')||{}).value||'',
+    title:(document.getElementById('pfTitle')||{}).value||'',
+    phone:(document.getElementById('pfPhone')||{}).value||'',
+    loc:(document.getElementById('pfLoc')||{}).value||'',
+    exp:(document.getElementById('pfExp')||{}).value||'',
+    about:(document.getElementById('pfAbout')||{}).value||'',
+    skills:(document.getElementById('pfSkills')||{}).value||''
+  };
+  try{localStorage.setItem('hs_profile',JSON.stringify(data));}catch{}
+  if(data.name){
+    var user=getUser();
+    if(user){user.name=data.name;setUser(user);}
+    var su=document.getElementById('sideUserName');if(su)su.textContent=data.name;
+    var on=document.getElementById('overviewName');if(on)on.textContent=data.name.split(' ')[0];
+    var pd=document.getElementById('profileNameDisplay');if(pd)pd.textContent=data.name;
+  }
+  toast('Profile saved successfully!');
+}
+
+function discardProfile(){
+  loadProfile();
+  var user=getUser();
+  var pfEmail=document.getElementById('pfEmail');if(pfEmail&&user)pfEmail.value=user.email||'';
+  toast('Changes discarded.');
+}
+
+function handlePhotoUpload(input){
+  if(!input||!input.files||!input.files[0])return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{localStorage.setItem('hs_profile_photo',e.target.result);}catch{}
+    var img=document.getElementById('photoImg');
+    var ico=document.getElementById('photoIcon');
+    if(img&&ico){img.src=e.target.result;img.style.display='block';ico.style.display='none';}
+    toast('Photo updated!');
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+/* ====== APPLIED JOBS PANEL ====== */
+function renderAppliedPanel(){
+  var el=document.getElementById('appliedJobsList');
+  if(!el)return;
+  var applied=getApplied();
+  if(!applied.length){
+    el.innerHTML='<div class="chart-card p-5 text-center muted"><i class="bi bi-send fs-1 d-block mb-2"></i>No applications yet. Apply to saved jobs to track them here!</div>';
+    return;
+  }
+  el.innerHTML='<div class="row g-3">'+applied.map(function(j){
+    var badge=j.status==='Interview'?'status-interview':j.status==='Offer'?'status-offer':'status-review';
+    var label=j.status||'Under Review';
+    return '<div class="col-12"><div class="chart-card p-4">'
+      +'<div class="d-flex gap-3 align-items-start"><img class="job-logo" src="'+j.logo+'" loading="lazy" alt="'+j.c+'">'
+      +'<div class="flex-grow-1"><div class="d-flex justify-content-between align-items-start flex-wrap gap-2">'
+      +'<div><h6 class="fw-bold mb-0">'+j.t+'</h6><span class="small muted">'+j.c+' · '+j.loc+'</span></div>'
+      +'<span class="status-badge '+badge+'">'+label+'</span></div>'
+      +'<div class="d-flex flex-wrap gap-2 mt-2"><span class="tag">'+j.type+'</span><span class="tag">'+j.sal+'</span></div>'
+      +'<div class="small muted mt-2"><i class="bi bi-calendar3 me-1"></i>Applied '+j.appliedDate+'</div>'
+      +'<div class="d-flex gap-2 mt-3 flex-wrap">'
+      +'<button class="btn btn-outline-primary btn-sm" onclick="go404()"><i class="bi bi-eye me-1"></i>View Application</button>'
+      +'<button class="btn btn-ghost btn-sm" onclick="go404()"><i class="bi bi-map me-1"></i>Track Application</button>'
+      +'<button class="btn btn-ghost btn-sm text-danger" onclick="go404()"><i class="bi bi-x-circle me-1"></i>Withdraw</button>'
+      +'</div>'
+      +'</div></div></div></div>';
+  }).join('')+'</div>';
+}
+
+/* ====== FIND JOBS ====== */
+function buildFindJobs(){
+  var grid=document.getElementById('findJobsGrid');
+  if(!grid)return;
+  grid.innerHTML=JOBS.slice(0,6).map(function(j,i){
+    return '<div class="col-md-6 col-lg-4"><div class="chart-card p-3 h-100 d-flex flex-column card-hover">'
+      +'<div class="d-flex gap-2 mb-2 align-items-center"><img class="job-logo" style="width:42px;height:42px" src="'+j.logo+'" alt="'+j.c+'">'
+      +'<div><div class="fw-semibold small">'+j.t+'</div><div class="x-small muted">'+j.c+'</div></div></div>'
+      +'<div class="d-flex flex-wrap gap-1 mb-2"><span class="tag" style="font-size:.7rem">'+j.loc+'</span><span class="tag" style="font-size:.7rem">'+j.type+'</span></div>'
+      +'<div class="mt-auto"><strong style="color:var(--blue);font-size:.85rem;display:block;margin-bottom:6px">'+j.sal+'</strong>'
+      +'<div class="d-flex gap-1 flex-wrap">'
+      +'<button class="btn btn-outline-primary btn-sm" style="font-size:.75rem" onclick="go404()"><i class="bi bi-eye me-1"></i>View Job</button>'
+      +'<button class="btn btn-primary btn-sm" style="font-size:.75rem" onclick="go404()"><i class="bi bi-send me-1"></i>Apply Now</button>'
+      +'<button class="btn btn-ghost btn-sm" style="font-size:.75rem" onclick="go404()"><i class="bi bi-bookmark me-1"></i>Save</button>'
+      +'</div></div></div></div>';
+  }).join('');
+}
+
+function doFindJobs(){
+  var k=document.getElementById('fjKey').value.toLowerCase();
+  var loc=document.getElementById('fjLoc').value.toLowerCase();
+  var cat=document.getElementById('fjCat').value;
+  var results=JOBS.filter(function(j){
+    return (!k||j.t.toLowerCase().includes(k)||j.c.toLowerCase().includes(k))
+        &&(!loc||j.loc.toLowerCase().includes(loc))
+        &&(!cat||j.cat===cat);
+  });
+  var grid=document.getElementById('findJobsGrid');
+  grid.innerHTML=results.length?results.map(function(j,i){
+    return '<div class="col-md-6 col-lg-4"><div class="chart-card p-3 h-100 d-flex flex-column card-hover">'
+      +'<div class="d-flex gap-2 mb-2 align-items-center"><img class="job-logo" style="width:42px;height:42px" src="'+j.logo+'" alt="'+j.c+'">'
+      +'<div><div class="fw-semibold small">'+j.t+'</div><div class="x-small muted">'+j.c+'</div></div></div>'
+      +'<div class="d-flex flex-wrap gap-1 mb-2"><span class="tag" style="font-size:.7rem">'+j.loc+'</span><span class="tag" style="font-size:.7rem">'+j.type+'</span></div>'
+      +'<div class="mt-auto"><strong style="color:var(--blue);font-size:.85rem;display:block;margin-bottom:6px">'+j.sal+'</strong>'
+      +'<div class="d-flex gap-1 flex-wrap">'
+      +'<button class="btn btn-outline-primary btn-sm" style="font-size:.75rem" onclick="go404()"><i class="bi bi-eye me-1"></i>View Job</button>'
+      +'<button class="btn btn-primary btn-sm" style="font-size:.75rem" onclick="go404()"><i class="bi bi-send me-1"></i>Apply Now</button>'
+      +'<button class="btn btn-ghost btn-sm" style="font-size:.75rem" onclick="go404()"><i class="bi bi-bookmark me-1"></i>Save</button>'
+      +'</div></div></div></div>';
+  }).join(''):'<div class="col-12 text-center muted py-4"><i class="bi bi-search fs-1 d-block mb-2"></i>No jobs match your search.</div>';
+}
+</script>
+</body>
+</html>

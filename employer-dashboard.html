@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employer Dashboard — HireSphere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="styles.css" rel="stylesheet">
+</head>
+<body data-page="employer-dash">
+<!-- Immediate auth guard -->
+<script>
+(function(){var u=null;try{u=JSON.parse(localStorage.getItem('hs_user')||'null');}catch{}if(!u){window.location.replace('signin.html');}else if(u.role!=='employer'){window.location.replace('seeker-dashboard.html');}})();
+</script>
+<div id="loader"><div class="spin"></div></div>
+<div id="toast"></div>
+
+<div class="side-overlay" id="sideOverlay" onclick="closeSide()"></div>
+
+<div class="dash">
+ <!-- ===== SIDEBAR ===== -->
+ <aside class="side" id="dashSide">
+  <div class="mb-4 px-1">
+   <a class="brand" href="index.html" style="font-size:1.15rem"><span class="brand-mark" style="width:32px;height:32px;font-size:1rem"><i class="bi bi-briefcase-fill"></i></span>Hire<span class="grad">Sphere</span></a>
+  </div>
+  <div class="d-flex align-items-center gap-2 mb-4 px-1">
+   <div><i class="bi bi-buildings-fill" style="font-size:2rem;color:var(--blue)"></i></div>
+   <div style="min-width:0">
+    <div class="fw-bold text-truncate" id="sideUserName" style="font-size:.9rem">Loading…</div>
+    <div class="small muted">Employer</div>
+   </div>
+  </div>
+  <nav class="flex-grow-1">
+   <a href="index.html" style="color:var(--muted)"><i class="bi bi-house"></i> Back to Home</a>
+   <a class="active" data-panel="overview" onclick="showPanel('overview')"><i class="bi bi-grid"></i> Overview</a>
+   <a data-panel="post-job" onclick="showPanel('post-job')"><i class="bi bi-plus-circle"></i> Post a Job</a>
+   <a data-panel="manage-jobs" onclick="showPanel('manage-jobs')"><i class="bi bi-briefcase"></i> Manage Jobs</a>
+   <a data-panel="applicants" onclick="showPanel('applicants')"><i class="bi bi-people"></i> View Applicants <span class="ms-auto badge-mini">12</span></a>
+   <a data-panel="company" onclick="showPanel('company')"><i class="bi bi-building"></i> Company Profile</a>
+   <a data-panel="notifications" onclick="showPanel('notifications')"><i class="bi bi-bell"></i> Notifications <span class="ms-auto badge-mini" style="background:#e53e3e">4</span></a>
+  </nav>
+  <div style="padding-top:20px;border-top:1px solid var(--line)">
+   <button class="btn btn-ghost w-100 d-flex align-items-center gap-2 justify-content-center" onclick="logout()">
+    <i class="bi bi-box-arrow-right"></i> Sign Out
+   </button>
+  </div>
+ </aside>
+
+ <!-- ===== MAIN CONTENT ===== -->
+ <div class="dash-main">
+  <!-- Mobile header -->
+  <div class="dash-mob-header d-lg-none">
+   <button class="dash-mob-toggle" onclick="openSide()" aria-label="Open menu"><i class="bi bi-list"></i></button>
+   <a class="brand" href="index.html" style="font-size:1.1rem"><span class="brand-mark" style="width:30px;height:30px;font-size:.9rem"><i class="bi bi-briefcase-fill"></i></span>Hire<span class="grad">Sphere</span></a>
+   <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme"><i class="bi bi-moon-stars" id="themeIcon"></i></button>
+  </div>
+
+  <!-- ====== OVERVIEW PANEL ====== -->
+  <div class="dpanel active" id="panel-overview">
+   <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+     <span class="eyebrow">Employer Dashboard</span>
+     <h2 class="fw-bold mt-1 mb-0">Welcome back, <span id="overviewName">Sarah</span>!</h2>
+    </div>
+    <div class="d-none d-lg-flex align-items-center gap-2">
+     <a class="btn btn-ghost btn-sm" href="index.html"><i class="bi bi-house me-1"></i>Back to Home</a>
+     <button class="btn btn-primary btn-sm" onclick="showPanel('post-job')"><i class="bi bi-plus me-1"></i>Post a Job</button>
+     <button class="theme-btn" onclick="toggleTheme()"><i class="bi bi-moon-stars" id="themeIcon2"></i></button>
+    </div>
+   </div>
+   <!-- KPIs -->
+   <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+     <div class="kpi"><div class="kpi-ico" style="background:var(--blue-soft)"><i class="bi bi-briefcase-fill" style="color:var(--blue)"></i></div><div class="fw-bold fs-4 mb-0">4</div><div class="small muted">Active Jobs</div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+     <div class="kpi"><div class="kpi-ico" style="background:#EBF8FF"><i class="bi bi-people-fill" style="color:#3182CE"></i></div><div class="fw-bold fs-4 mb-0">47</div><div class="small muted">Total Applicants</div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+     <div class="kpi"><div class="kpi-ico" style="background:#F0FFF4"><i class="bi bi-calendar-check-fill" style="color:#38A169"></i></div><div class="fw-bold fs-4 mb-0">8</div><div class="small muted">Interviews</div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+     <div class="kpi"><div class="kpi-ico" style="background:#FFF8E1"><i class="bi bi-trophy-fill" style="color:#D97706"></i></div><div class="fw-bold fs-4 mb-0">3</div><div class="small muted">Offers Made</div></div>
+    </div>
+   </div>
+   <!-- Pipeline -->
+   <div class="chart-card mb-4">
+    <h6 class="fw-bold mb-3">Hiring Pipeline</h6>
+    <div class="mb-3">
+     <div class="d-flex justify-content-between small mb-1"><span class="muted">Applications Received</span><span class="fw-bold">47</span></div>
+     <div class="prog"><div class="prog-bar" style="width:100%"></div></div>
+    </div>
+    <div class="mb-3">
+     <div class="d-flex justify-content-between small mb-1"><span class="muted">Screening / Review</span><span class="fw-bold">23</span></div>
+     <div class="prog"><div class="prog-bar" style="width:49%"></div></div>
+    </div>
+    <div class="mb-3">
+     <div class="d-flex justify-content-between small mb-1"><span class="muted">Interview Stage</span><span class="fw-bold">8</span></div>
+     <div class="prog"><div class="prog-bar" style="width:17%"></div></div>
+    </div>
+    <div>
+     <div class="d-flex justify-content-between small mb-1"><span class="muted">Offers Extended</span><span class="fw-bold">3</span></div>
+     <div class="prog"><div class="prog-bar" style="width:6%;background:var(--blue-7)"></div></div>
+    </div>
+   </div>
+   <!-- Active jobs summary + quick actions -->
+   <div class="row g-3">
+    <div class="col-lg-8">
+     <div class="chart-card">
+      <div class="d-flex justify-content-between align-items-center mb-3"><h6 class="fw-bold mb-0">Active Job Listings</h6><button class="btn btn-outline-primary btn-sm" onclick="showPanel('manage-jobs')">Manage All</button></div>
+      <div class="act-item"><div class="act-ico" style="background:var(--blue-soft)"><i class="bi bi-briefcase" style="color:var(--blue)"></i></div><div class="flex-grow-1"><div class="small fw-bold">Senior Frontend Engineer</div><div class="x-small muted">14 applicants · Posted 2 days ago</div></div><span class="status-badge status-review">Active</span></div>
+      <div class="act-item"><div class="act-ico" style="background:#F0FFF4"><i class="bi bi-briefcase" style="color:#38A169"></i></div><div class="flex-grow-1"><div class="small fw-bold">Data Scientist</div><div class="x-small muted">19 applicants · Posted 1 week ago</div></div><span class="status-badge status-interview">Active</span></div>
+      <div class="act-item"><div class="act-ico" style="background:#FFF8E1"><i class="bi bi-briefcase" style="color:#D97706"></i></div><div class="flex-grow-1"><div class="small fw-bold">HR Business Partner</div><div class="x-small muted">9 applicants · Posted 3 days ago</div></div><span class="status-badge status-review">Active</span></div>
+      <div class="act-item" style="border:none;padding-bottom:0"><div class="act-ico" style="background:var(--bg-alt)"><i class="bi bi-briefcase" style="color:var(--muted)"></i></div><div class="flex-grow-1"><div class="small fw-bold">Content Marketer</div><div class="x-small muted">5 applicants · Posted 4 days ago</div></div><span class="status-badge status-pending">Active</span></div>
+     </div>
+    </div>
+    <div class="col-lg-4">
+     <div class="chart-card mb-3 text-center p-4 card-hover" style="cursor:pointer" onclick="showPanel('post-job')">
+      <i class="bi bi-plus-circle fs-2 mb-2" style="color:var(--blue)"></i>
+      <div class="fw-semibold">Post a New Job</div>
+      <div class="small muted">Reach 1.8M candidates</div>
+     </div>
+     <div class="chart-card text-center p-4 card-hover" style="cursor:pointer" onclick="showPanel('applicants')">
+      <i class="bi bi-people fs-2 mb-2" style="color:#38A169"></i>
+      <div class="fw-semibold">View Applicants</div>
+      <div class="small muted">12 new this week</div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- ====== POST A JOB PANEL ====== -->
+  <div class="dpanel" id="panel-post-job">
+   <h2 class="fw-bold mb-1">Post a Job</h2>
+   <p class="muted mb-4">Reach over 1.8 million active candidates on HireSphere.</p>
+   <div class="row g-4">
+    <div class="col-lg-8">
+     <div class="chart-card p-4 mb-4">
+      <h6 class="fw-bold mb-3"><i class="bi bi-briefcase me-2" style="color:var(--blue)"></i>Job Details</h6>
+      <div class="row g-3">
+       <div class="col-12"><label class="form-label">Job Title *</label><input class="form-control" id="pjTitle" placeholder="e.g. Senior React Developer"></div>
+       <div class="col-md-6"><label class="form-label">Department</label><select class="form-select" id="pjDept"><option value="">Select department</option><option>Engineering</option><option>Design</option><option>Product</option><option>Marketing</option><option>Sales</option><option>HR</option><option>Finance</option><option>Operations</option><option>Data / Analytics</option></select></div>
+       <div class="col-md-6"><label class="form-label">Employment Type</label><select class="form-select" id="pjType"><option value="">Select type</option><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option><option>Remote</option></select></div>
+       <div class="col-md-6"><label class="form-label">Experience Level</label><select class="form-select" id="pjExp"><option value="">Select level</option><option>Entry (0–2 years)</option><option>Mid (3–5 years)</option><option>Senior (6–10 years)</option><option>Lead / Principal (10+)</option></select></div>
+       <div class="col-md-6"><label class="form-label">Location</label><input class="form-control" id="pjLoc" placeholder="e.g. Bengaluru or Remote"></div>
+       <div class="col-md-6"><label class="form-label">Salary Range (Min)</label><input class="form-control" id="pjSalMin" placeholder="e.g. $60,000"></div>
+       <div class="col-md-6"><label class="form-label">Salary Range (Max)</label><input class="form-control" id="pjSalMax" placeholder="e.g. $90,000"></div>
+       <div class="col-12"><label class="form-label">Application Deadline</label><input class="form-control" type="date" id="pjDeadline"></div>
+      </div>
+     </div>
+     <div class="chart-card p-4 mb-4">
+      <h6 class="fw-bold mb-3"><i class="bi bi-file-text me-2" style="color:var(--blue)"></i>Job Description</h6>
+      <div class="row g-3">
+       <div class="col-12"><label class="form-label">Description *</label><textarea class="form-control" id="pjDesc" rows="5" placeholder="Describe the role, responsibilities, team, and what success looks like…"></textarea></div>
+       <div class="col-12"><label class="form-label">Requirements</label><textarea class="form-control" id="pjReqs" rows="4" placeholder="• 5+ years of React experience&#10;• Strong TypeScript skills&#10;• Experience with REST APIs…"></textarea></div>
+       <div class="col-12"><label class="form-label">Benefits &amp; Perks</label><textarea class="form-control" id="pjBens" rows="3" placeholder="• Health insurance&#10;• Flexible hours&#10;• Learning &amp; development budget…"></textarea></div>
+      </div>
+     </div>
+     <div class="chart-card p-4 mb-4">
+      <h6 class="fw-bold mb-3"><i class="bi bi-tags me-2" style="color:var(--blue)"></i>Required Skills</h6>
+      <input class="form-control" id="pjSkills" placeholder="e.g. React, TypeScript, Node.js, AWS (comma-separated)">
+     </div>
+     <div class="d-flex gap-2 flex-wrap">
+      <button class="btn btn-primary px-4" onclick="go404()"><i class="bi bi-send me-1"></i>Publish Job</button>
+      <button class="btn btn-ghost" onclick="go404()"><i class="bi bi-save me-1"></i>Save Job Post</button>
+      <button class="btn btn-ghost" onclick="go404()"><i class="bi bi-x me-1"></i>Discard</button>
+     </div>
+    </div>
+    <div class="col-lg-4 d-none d-lg-block">
+     <div class="chart-card p-4 sticky-lg-top" style="top:16px">
+      <h6 class="fw-bold mb-3">Posting Tips</h6>
+      <div class="d-flex gap-2 mb-3"><span class="badge-mini" style="min-width:22px;min-height:22px;background:var(--blue);border-radius:50%;display:grid;place-items:center;font-size:.75rem;color:#fff">1</span><span class="small muted">Be specific with the job title — "React Developer" outperforms "Developer".</span></div>
+      <div class="d-flex gap-2 mb-3"><span class="badge-mini" style="min-width:22px;min-height:22px;background:var(--blue);border-radius:50%;display:grid;place-items:center;font-size:.75rem;color:#fff">2</span><span class="small muted">Always include a salary range — postings with salary get 3× more applicants.</span></div>
+      <div class="d-flex gap-2 mb-3"><span class="badge-mini" style="min-width:22px;min-height:22px;background:var(--blue);border-radius:50%;display:grid;place-items:center;font-size:.75rem;color:#fff">3</span><span class="small muted">Describe team culture and growth opportunities, not just duties.</span></div>
+      <div class="d-flex gap-2"><span class="badge-mini" style="min-width:22px;min-height:22px;background:var(--blue);border-radius:50%;display:grid;place-items:center;font-size:.75rem;color:#fff">4</span><span class="small muted">Limit requirements to genuine must-haves to avoid deterring great candidates.</span></div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- ====== MANAGE JOBS PANEL ====== -->
+  <div class="dpanel" id="panel-manage-jobs">
+   <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div><h2 class="fw-bold mb-0">Manage Jobs</h2><p class="muted mb-0">Edit, pause, or close your active listings.</p></div>
+    <button class="btn btn-primary btn-sm" onclick="showPanel('post-job')"><i class="bi bi-plus me-1"></i>Post New Job</button>
+   </div>
+   <div class="row g-3">
+    <div class="col-12">
+     <div class="chart-card p-4">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+       <div><h6 class="fw-bold mb-0">Senior Frontend Engineer</h6><span class="small muted">Engineering · Bengaluru (Remote) · $90k–$130k</span></div>
+       <span class="status-badge status-interview">Active</span>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mb-3"><span class="tag"><i class="bi bi-people me-1"></i>14 applicants</span><span class="tag"><i class="bi bi-calendar me-1"></i>Posted 2 days ago</span><span class="tag">Remote</span><span class="tag">Senior</span></div>
+      <div class="d-flex gap-2"><button class="btn btn-outline-primary btn-sm" onclick="go404()"><i class="bi bi-pencil me-1"></i>Edit</button><button class="btn btn-ghost btn-sm" onclick="showPanel('applicants')"><i class="bi bi-people me-1"></i>View Applicants</button><button class="btn btn-ghost btn-sm" onclick="go404()"><i class="bi bi-pause me-1"></i>Pause</button><button class="btn btn-ghost btn-sm text-danger" onclick="go404()"><i class="bi bi-x-circle me-1"></i>Close</button></div>
+     </div>
+    </div>
+    <div class="col-12">
+     <div class="chart-card p-4">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+       <div><h6 class="fw-bold mb-0">Data Scientist</h6><span class="small muted">Data / Analytics · Mumbai · $80k–$115k</span></div>
+       <span class="status-badge status-interview">Active</span>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mb-3"><span class="tag"><i class="bi bi-people me-1"></i>19 applicants</span><span class="tag"><i class="bi bi-calendar me-1"></i>Posted 1 week ago</span><span class="tag">Full-time</span><span class="tag">Mid</span></div>
+      <div class="d-flex gap-2"><button class="btn btn-outline-primary btn-sm" onclick="go404()"><i class="bi bi-pencil me-1"></i>Edit</button><button class="btn btn-ghost btn-sm" onclick="showPanel('applicants')"><i class="bi bi-people me-1"></i>View Applicants</button><button class="btn btn-ghost btn-sm" onclick="go404()"><i class="bi bi-pause me-1"></i>Pause</button><button class="btn btn-ghost btn-sm text-danger" onclick="go404()"><i class="bi bi-x-circle me-1"></i>Close</button></div>
+     </div>
+    </div>
+    <div class="col-12">
+     <div class="chart-card p-4">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+       <div><h6 class="fw-bold mb-0">HR Business Partner</h6><span class="small muted">HR · Hyderabad · $50k–$70k</span></div>
+       <span class="status-badge status-review">Active</span>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mb-3"><span class="tag"><i class="bi bi-people me-1"></i>9 applicants</span><span class="tag"><i class="bi bi-calendar me-1"></i>Posted 3 days ago</span><span class="tag">Full-time</span><span class="tag">Senior</span></div>
+      <div class="d-flex gap-2"><button class="btn btn-outline-primary btn-sm" onclick="go404()"><i class="bi bi-pencil me-1"></i>Edit</button><button class="btn btn-ghost btn-sm" onclick="showPanel('applicants')"><i class="bi bi-people me-1"></i>View Applicants</button><button class="btn btn-ghost btn-sm" onclick="go404()"><i class="bi bi-pause me-1"></i>Pause</button><button class="btn btn-ghost btn-sm text-danger" onclick="go404()"><i class="bi bi-x-circle me-1"></i>Close</button></div>
+     </div>
+    </div>
+    <div class="col-12">
+     <div class="chart-card p-4">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+       <div><h6 class="fw-bold mb-0">Content Marketer</h6><span class="small muted">Marketing · Remote · $40k–$55k</span></div>
+       <span class="status-badge status-pending">Active</span>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mb-3"><span class="tag"><i class="bi bi-people me-1"></i>5 applicants</span><span class="tag"><i class="bi bi-calendar me-1"></i>Posted 4 days ago</span><span class="tag">Part-time</span><span class="tag">Entry</span></div>
+      <div class="d-flex gap-2"><button class="btn btn-outline-primary btn-sm" onclick="go404()"><i class="bi bi-pencil me-1"></i>Edit</button><button class="btn btn-ghost btn-sm" onclick="showPanel('applicants')"><i class="bi bi-people me-1"></i>View Applicants</button><button class="btn btn-ghost btn-sm" onclick="go404()"><i class="bi bi-pause me-1"></i>Pause</button><button class="btn btn-ghost btn-sm text-danger" onclick="go404()"><i class="bi bi-x-circle me-1"></i>Close</button></div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- ====== VIEW APPLICANTS PANEL ====== -->
+  <div class="dpanel" id="panel-applicants">
+   <h2 class="fw-bold mb-1">View Applicants</h2>
+   <p class="muted mb-4">Review and manage candidates across all your job listings.</p>
+   <!-- Filter bar -->
+   <div class="chart-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+     <div class="col-md-4"><label class="form-label small">Filter by Job</label><select class="form-select form-select-sm"><option>All Jobs</option><option>Senior Frontend Engineer</option><option>Data Scientist</option><option>HR Business Partner</option><option>Content Marketer</option></select></div>
+     <div class="col-md-3"><label class="form-label small">Status</label><select class="form-select form-select-sm"><option>All Statuses</option><option>New</option><option>Under Review</option><option>Interview</option><option>Offered</option><option>Rejected</option></select></div>
+     <div class="col-md-3"><label class="form-label small">Experience</label><select class="form-select form-select-sm"><option>All Levels</option><option>Entry</option><option>Mid</option><option>Senior</option></select></div>
+     <div class="col-md-2"><button class="btn btn-primary btn-sm w-100" onclick="go404()">Filter Applicants</button></div>
+    </div>
+   </div>
+   <div class="row g-3">
+    <div class="col-lg-6">
+     <div class="chart-card p-4">
+      <div class="d-flex gap-3 align-items-start">
+       <img class="avatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&q=55&auto=format&fm=webp" alt="Maria">
+       <div class="flex-grow-1">
+        <div class="d-flex justify-content-between flex-wrap gap-1"><div><h6 class="fw-bold mb-0">Maria González</h6><span class="small muted">Applying for: Senior Frontend Engineer</span></div><span class="status-badge status-interview">Interview</span></div>
+        <div class="d-flex flex-wrap gap-1 mt-2"><span class="tag" style="font-size:.7rem">React</span><span class="tag" style="font-size:.7rem">TypeScript</span><span class="tag" style="font-size:.7rem">6 yrs exp</span></div>
+        <div class="d-flex gap-2 mt-3"><button class="btn btn-outline-primary btn-sm" onclick="go404()"><i class="bi bi-person-badge me-1"></i>Applicant Details</button><button class="btn btn-primary btn-sm" onclick="go404()"><i class="bi bi-check-circle me-1"></i>Shortlist</button><button class="btn btn-ghost btn-sm" onclick="go404()"><i class="bi bi-file-pdf me-1"></i>Download Resume</button><button class="btn btn-ghost btn-sm text-danger" onclick="go404()">Reject Applicant</button></div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="col-lg-6">
+     <div class="chart-card p-4">
+      <div class="d-flex gap-3 align-items-start">
+       <img class="avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&q=55&auto=format&fm=webp" alt="James">
+       <div class="flex-grow-1">
+        <div class="d-flex justify-content-between flex-wrap gap-1"><div><h6 class="fw-bold mb-0">James Patel</h6><span class="small muted">Applying for: Data Scientist</span></div><span class="status-badge status-review">Under Review</span></div>
+        <div class="d-flex flex-wrap gap-1 mt-2"><span class="tag" style="font-size:.7rem">Python</span><span class="tag" style="font-size:.7rem">ML</span><span class="tag" style="font-size:.7rem">4 yrs exp</span></div>
+        <div class="d-flex gap-2 mt-3"><button class="btn btn-outline-primary btn-sm" onclick="go404()"><i class="bi bi-person-badge me-1"></i>Applicant Details</button><button class="btn btn-primary btn-sm" onclick="go404()"><i class="bi bi-check-circle me-1"></i>Shortlist</button><button class="btn btn-ghost btn-sm" onclick="go404()"><i class="bi bi-file-pdf me-1"></i>Download Resume</button><button class="btn btn-ghost btn-sm text-danger" onclick="go404()">Reject Applicant</button></div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="col-lg-6">
+     <div class="chart-card p-4">
+      <div class="d-flex gap-3 align-items-start">
+       <img class="avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&q=55&auto=format&fm=webp" alt="Nadia">
+       <div class="flex-grow-1">
+        <div class="d-flex justify-content-between flex-wrap gap-1"><div><h6 class="fw-bold mb-0">Nadia Sharma</h6><span class="small muted">Applying for: HR Business Partner</span></div><span class="status-badge status-pending">New</span></div>
+        <div class="d-flex flex-wrap gap-1 mt-2"><span class="tag" style="font-size:.7rem">Talent Acquisition</span><span class="tag" style="font-size:.7rem">8 yrs exp</span></div>
+        <div class="d-flex gap-2 mt-3"><button class="btn btn-outline-primary btn-sm" onclick="go404()"><i class="bi bi-person-badge me-1"></i>Applicant Details</button><button class="btn btn-primary btn-sm" onclick="go404()"><i class="bi bi-check-circle me-1"></i>Shortlist</button><button class="btn btn-ghost btn-sm" onclick="go404()"><i class="bi bi-file-pdf me-1"></i>Download Resume</button><button class="btn btn-ghost btn-sm text-danger" onclick="go404()">Reject Applicant</button></div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="col-lg-6">
+     <div class="chart-card p-4">
+      <div class="d-flex gap-3 align-items-start">
+       <img class="avatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&q=55&auto=format&fm=webp" alt="Daniel">
+       <div class="flex-grow-1">
+        <div class="d-flex justify-content-between flex-wrap gap-1"><div><h6 class="fw-bold mb-0">Daniel Osei</h6><span class="small muted">Applying for: Senior Frontend Engineer</span></div><span class="status-badge status-interview">Interview</span></div>
+        <div class="d-flex flex-wrap gap-1 mt-2"><span class="tag" style="font-size:.7rem">Vue.js</span><span class="tag" style="font-size:.7rem">CSS</span><span class="tag" style="font-size:.7rem">5 yrs exp</span></div>
+        <div class="d-flex gap-2 mt-3"><button class="btn btn-outline-primary btn-sm" onclick="go404()"><i class="bi bi-person-badge me-1"></i>Applicant Details</button><button class="btn btn-primary btn-sm" onclick="go404()"><i class="bi bi-trophy me-1"></i>Make Offer</button><button class="btn btn-ghost btn-sm" onclick="go404()"><i class="bi bi-file-pdf me-1"></i>Download Resume</button><button class="btn btn-ghost btn-sm text-danger" onclick="go404()">Reject Applicant</button></div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- ====== COMPANY PROFILE PANEL ====== -->
+  <div class="dpanel" id="panel-company">
+   <h2 class="fw-bold mb-1">Company Profile</h2>
+   <p class="muted mb-4">A complete company profile builds trust with candidates.</p>
+   <div class="row g-4">
+    <div class="col-lg-4">
+     <div class="chart-card text-center p-4">
+      <div style="width:80px;height:80px;border-radius:18px;background:var(--blue-soft);display:grid;place-items:center;margin:0 auto 12px;font-size:2.2rem;color:var(--blue)"><i class="bi bi-buildings"></i></div>
+      <h6 class="fw-bold mb-1" id="companyNameDisplay">TechNova Inc.</h6>
+      <div class="small muted mb-3">Technology · 201–500 employees</div>
+      <button class="btn btn-outline-primary btn-sm w-100" onclick="go404()"><i class="bi bi-camera me-1"></i>Upload Company Logo</button>
+      <hr style="border-color:var(--line);margin:16px 0">
+      <div class="small muted mb-2">Profile completeness</div>
+      <div class="prog mb-1"><div class="prog-bar" style="width:70%"></div></div>
+      <div class="small fw-bold" style="color:var(--blue)">70% — Good</div>
+     </div>
+    </div>
+    <div class="col-lg-8">
+     <div class="chart-card p-4 mb-4">
+      <h6 class="fw-bold mb-3">Company Information</h6>
+      <div class="row g-3">
+       <div class="col-12"><label class="form-label">Company Name</label><input class="form-control" value="TechNova Inc." id="cpName"></div>
+       <div class="col-md-6"><label class="form-label">Industry</label><select class="form-select" id="cpIndustry"><option selected>Technology</option><option>Finance</option><option>Healthcare</option><option>Retail</option><option>Manufacturing</option><option>Education</option><option>Other</option></select></div>
+       <div class="col-md-6"><label class="form-label">Company Size</label><select class="form-select" id="cpSize"><option>1–10</option><option>11–50</option><option>51–200</option><option selected>201–500</option><option>501–1000</option><option>1000+</option></select></div>
+       <div class="col-md-6"><label class="form-label">Founded Year</label><input class="form-control" id="cpFounded" placeholder="e.g. 2015" value="2015"></div>
+       <div class="col-md-6"><label class="form-label">Headquarters</label><input class="form-control" id="cpHq" placeholder="e.g. Bengaluru, India" value="Bengaluru, India"></div>
+       <div class="col-md-6"><label class="form-label">Website</label><input class="form-control" id="cpWeb" placeholder="https://company.com"></div>
+       <div class="col-md-6"><label class="form-label">Contact Email</label><input class="form-control" type="email" value="employer@demo.com" readonly style="opacity:.7"></div>
+       <div class="col-12"><label class="form-label">About the Company</label><textarea class="form-control" id="cpAbout" rows="4" placeholder="Describe your company, mission, culture, and what makes you a great place to work…"></textarea></div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+       <button class="btn btn-primary px-4" onclick="go404()"><i class="bi bi-check2 me-1"></i>Save Profile</button>
+       <button class="btn btn-ghost" onclick="go404()">Discard Changes</button>
+      </div>
+     </div>
+     <div class="chart-card p-4">
+      <h6 class="fw-bold mb-3">Social Links</h6>
+      <div class="row g-3">
+       <div class="col-md-6"><label class="form-label"><i class="bi bi-linkedin me-1"></i>LinkedIn</label><input class="form-control" placeholder="linkedin.com/company/…"></div>
+       <div class="col-md-6"><label class="form-label"><i class="bi bi-twitter-x me-1"></i>Twitter / X</label><input class="form-control" placeholder="twitter.com/…"></div>
+       <div class="col-md-6"><label class="form-label"><i class="bi bi-instagram me-1"></i>Instagram</label><input class="form-control" placeholder="instagram.com/…"></div>
+       <div class="col-md-6"><label class="form-label"><i class="bi bi-facebook me-1"></i>Facebook</label><input class="form-control" placeholder="facebook.com/…"></div>
+      </div>
+      <button class="btn btn-primary btn-sm mt-3" onclick="go404()">Save Links</button>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- ====== NOTIFICATIONS PANEL ====== -->
+  <div class="dpanel" id="panel-notifications">
+   <h2 class="fw-bold mb-1">Notifications</h2>
+   <p class="muted mb-4">Stay on top of your applicants and job performance.</p>
+   <div class="chart-card">
+    <div class="notif-item unread"><div class="notif-ico" style="background:#EBF8FF"><i class="bi bi-person-check" style="color:#3182CE"></i></div><div class="flex-grow-1"><div class="small fw-bold">New Applicant — Senior Frontend Engineer</div><div class="x-small muted">Daniel Osei applied. 6 years of Vue.js & CSS experience.</div><div class="x-small muted mt-1">30 minutes ago</div><div class="d-flex gap-2 mt-2"><button class="btn btn-outline-primary btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-eye me-1"></i>View</button><button class="btn btn-ghost btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-check2 me-1"></i>Mark as Read</button></div></div><span class="notif-dot"></span></div>
+    <div class="notif-item unread"><div class="notif-ico" style="background:#F0FFF4"><i class="bi bi-people" style="color:#38A169"></i></div><div class="flex-grow-1"><div class="small fw-bold">3 New Applicants This Week</div><div class="x-small muted">Data Scientist received 3 new applications in the last 7 days.</div><div class="x-small muted mt-1">2 hours ago</div><div class="d-flex gap-2 mt-2"><button class="btn btn-outline-primary btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-eye me-1"></i>View</button><button class="btn btn-ghost btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-check2 me-1"></i>Mark as Read</button></div></div><span class="notif-dot"></span></div>
+    <div class="notif-item unread"><div class="notif-ico" style="background:#FFF8E1"><i class="bi bi-bar-chart" style="color:#D97706"></i></div><div class="flex-grow-1"><div class="small fw-bold">Job Performance Report</div><div class="x-small muted">Your Senior Frontend Engineer listing has 2× the average view rate this week.</div><div class="x-small muted mt-1">1 day ago</div><div class="d-flex gap-2 mt-2"><button class="btn btn-outline-primary btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-eye me-1"></i>View</button><button class="btn btn-ghost btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-check2 me-1"></i>Mark as Read</button></div></div><span class="notif-dot"></span></div>
+    <div class="notif-item unread"><div class="notif-ico" style="background:#F9F0FF"><i class="bi bi-calendar-check" style="color:#7C3AED"></i></div><div class="flex-grow-1"><div class="small fw-bold">Interview Confirmed — Maria González</div><div class="x-small muted">Interview for Senior Frontend Engineer is confirmed for June 15, 2026.</div><div class="x-small muted mt-1">2 days ago</div><div class="d-flex gap-2 mt-2"><button class="btn btn-outline-primary btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-eye me-1"></i>View</button><button class="btn btn-ghost btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-check2 me-1"></i>Mark as Read</button></div></div><span class="notif-dot"></span></div>
+    <div class="notif-item" style="border:none"><div class="notif-ico" style="background:var(--bg-alt)"><i class="bi bi-clock-history" style="color:var(--muted)"></i></div><div class="flex-grow-1"><div class="small fw-bold">Job Expiring Soon</div><div class="x-small muted">Content Marketer listing expires in 7 days. Renew to keep receiving applicants.</div><div class="x-small muted mt-1">3 days ago</div><div class="d-flex gap-2 mt-2"><button class="btn btn-outline-primary btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-eye me-1"></i>View</button><button class="btn btn-ghost btn-sm" style="font-size:.72rem;padding:2px 10px" onclick="go404()"><i class="bi bi-check2 me-1"></i>Mark as Read</button></div></div></div>
+   </div>
+  </div>
+
+ </div><!-- end dash-main -->
+</div><!-- end dash -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="scripts.js"></script>
+<script>
+/* ====== EMPLOYER DASHBOARD INIT ====== */
+(function(){
+  var user=getUser();
+  if(!user)return;
+  var n=user.name||'User';
+  var first=n.split(' ')[0];
+  document.getElementById('sideUserName').textContent=n;
+  document.getElementById('overviewName').textContent=first;
+  // Populate company profile contact email from session
+  var cpEmail=document.querySelector('#panel-company input[type="email"][readonly]');if(cpEmail)cpEmail.value=user.email||'';
+
+  initTheme();
+  var isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  var cls=isDark?'bi bi-sun':'bi bi-moon-stars';
+  var ti=document.getElementById('themeIcon');
+  var ti2=document.getElementById('themeIcon2');
+  if(ti)ti.className=cls;
+  if(ti2)ti2.className=cls;
+
+  setTimeout(function(){var l=document.getElementById('loader');if(l)l.classList.add('hide');},400);
+})();
+
+function toggleTheme(){
+  var html=document.documentElement;
+  var isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  try{localStorage.setItem('hs_theme',isDark?'light':'dark');}catch{}
+  var cls=(!isDark)?'bi bi-sun':'bi bi-moon-stars';
+  var ti=document.getElementById('themeIcon');
+  var ti2=document.getElementById('themeIcon2');
+  if(ti)ti.className=cls;
+  if(ti2)ti2.className=cls;
+}
+
+function showPanel(id){
+  document.querySelectorAll('.dpanel').forEach(function(p){p.classList.remove('active');});
+  var p=document.getElementById('panel-'+id);
+  if(p)p.classList.add('active');
+  document.querySelectorAll('.side nav a').forEach(function(a){
+    a.classList.toggle('active',a.dataset.panel===id);
+  });
+  closeSide();
+}
+
+function openSide(){
+  document.getElementById('dashSide').classList.add('open');
+  document.getElementById('sideOverlay').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeSide(){
+  document.getElementById('dashSide').classList.remove('open');
+  document.getElementById('sideOverlay').classList.remove('show');
+  document.body.style.overflow='';
+}
+
+function doPostJob(){
+  var title=document.getElementById('pjTitle').value.trim();
+  if(!title){toast('Please enter a job title.');return;}
+  toast('Job "'+title+'" published successfully!');
+  setTimeout(function(){showPanel('manage-jobs');},1000);
+}
+</script>
+</body>
+</html>
